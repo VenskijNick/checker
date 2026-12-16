@@ -1,6 +1,6 @@
 # CVE Checker
 
-CVE Checker is a deterministic command-line scanner for infrastructure applications and project dependencies. It checks exact component versions against the public [OSV](https://osv.dev/) and [NVD](https://nvd.nist.gov/) databases and writes an English Markdown report with remediation guidance.
+CVE Checker is a deterministic command-line scanner for infrastructure applications and project dependencies. It checks exact component versions against the public [OSV](https://osv.dev/) and [NVD](https://nvd.nist.gov/) databases and writes an Markdown report with remediation guidance.
 
 No AI, agents, source-code analysis model, Java installation, Maven installation, or Gradle installation is required at runtime. The native executable performs the scan directly.
 
