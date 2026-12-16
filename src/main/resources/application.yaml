@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: checker
+  main:
+    banner-mode: off
+
+logging:
+  level:
+    root: warn
+
+checker:
+  request-timeout: 30s
+  max-attempts: 3
+  batch-size: 100
+  osv:
+    base-url: https://api.osv.dev
+  nvd:
+    base-url: https://services.nvd.nist.gov/rest/json/cves/2.0
+    api-key: ${NVD_API_KEY:}
+    request-delay: 6500ms
+  cache:
+    directory: ${user.home}/.cache/checker
+    ttl: 48h

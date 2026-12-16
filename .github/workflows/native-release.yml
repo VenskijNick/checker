@@ -1,0 +1,66 @@
+name: native-release
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x64
+          - os: ubuntu-latest
+            platform: linux-x64
+          - os: ubuntu-24.04-arm
+            platform: linux-arm64
+          - os: macos-15-intel
+            platform: macos-x64
+          - os: macos-14
+            platform: macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: graalvm-community
+          java-version: '25'
+      - name: Test
+        run: ./mvnw -B test
+      - name: Build native executable
+        run: ./mvnw -B -Pnative -DskipTests native:compile
+      - name: Smoke test native executable
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            target/checker.exe --help
+          else
+            target/checker --help
+          fi
+      - name: Package Unix executable
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp target/checker "dist/checker-${{ matrix.platform }}"
+          chmod +x "dist/checker-${{ matrix.platform }}"
+          shasum -a 256 "dist/checker-${{ matrix.platform }}" > "dist/checker-${{ matrix.platform }}.sha256"
+      - name: Package Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist
+          Copy-Item target/checker.exe "dist/checker-${{ matrix.platform }}.exe"
+          (Get-FileHash -Algorithm SHA256 "dist/checker-${{ matrix.platform }}.exe").Hash.ToLower() | Out-File -Encoding ascii "dist/checker-${{ matrix.platform }}.exe.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checker-${{ matrix.platform }}
+          path: dist/*
+      - name: Attach release artifacts
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
